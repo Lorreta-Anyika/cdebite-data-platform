@@ -1,0 +1,21 @@
+# Secrets
+.env
+*.pem
+*.tfvars
+credentials*.json
+service_account*.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Data and misc
+*.parquet
+logs/

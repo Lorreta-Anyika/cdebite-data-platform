@@ -6,6 +6,9 @@ from pathlib import Path
 
 import boto3
 import pandas as pd
+import time 
+from botocore.exceptions import ReadTimeoutError, ConnectionClosedError
+from botocore.config import Config
 
 BUCKET = "cde-capstone-project"
 ENTITIES = ["app_events", "driver_gps_pings"]
@@ -21,11 +24,22 @@ def list_keys(s3, entity):
                 keys.append(obj["Key"])
     return keys
 
+def download_with_retry(s3, key, attempts=3):
+    #handles retries
+    for attempt in range(1, attempts + 1):
+        try:
+            obj = s3.get_object(Bucket=BUCKET, Key=key)
+            return obj["Body"].read()
+        except (ReadTimeoutError, ConnectionClosedError) as e:
+            print(f"Attempt {attempt} failed for {key}: {e}")
+            if attempt == attempts:
+                raise              # give up after the last attempt
+            time.sleep(2 * attempt)  # wait a little longer each time
 
 def extract_file(s3, entity, key, batch_id, loaded_at):
     # 1. Read the file
-    obj = s3.get_object(Bucket=BUCKET, Key=key)
-    df = pd.read_parquet(io.BytesIO(obj["Body"].read()))
+    body = download_with_retry(s3, key)
+    df = pd.read_parquet(io.BytesIO(body))
 
     # 2. Get year, month, day from the path
     match = re.search(r"year=(\d+)/month=(\d+)/day=(\d+)", key)
@@ -49,7 +63,11 @@ def extract_file(s3, entity, key, batch_id, loaded_at):
 
 
 if __name__ == "__main__":
-    s3 = boto3.client("s3", region_name="eu-central-1")
+    s3 = boto3.client(
+        "s3",
+        region_name="eu-central-1",
+        config=Config(read_timeout=60, connect_timeout=30),
+    )
     batch_id = uuid.uuid4().hex[:8]
     loaded_at = datetime.now(timezone.utc)
 

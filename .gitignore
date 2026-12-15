@@ -4,6 +4,7 @@
 *.tfvars
 credentials*.json
 service_account*.json
+scratch/
 
 # Python
 venv/

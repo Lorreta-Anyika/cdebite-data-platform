@@ -1,0 +1,9 @@
+[project]
+name = "dbt"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "dbt-core>=1.12.8",
+    "dbt-redshift>=1.11.2",
+    "elementary-data[redshift]~=0.22.0",
+]

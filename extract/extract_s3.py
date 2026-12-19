@@ -1,16 +1,16 @@
 import io
 import re
+import time
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 
-import boto3
 import pandas as pd
-import time 
-from botocore.exceptions import ReadTimeoutError, ConnectionClosedError
 from botocore.config import Config
+from botocore.exceptions import ConnectionClosedError, ReadTimeoutError
 
-BUCKET = "cde-capstone-project"
+from common import cde_session, save_to_s3
+
+SOURCE_BUCKET = "cde-capstone-project"  # CDE's bucket (read only)
 ENTITIES = ["app_events", "driver_gps_pings"]
 
 
@@ -18,26 +18,27 @@ def list_keys(s3, entity):
     """Return every .parquet key under cdebite/<entity>/"""
     keys = []
     paginator = s3.get_paginator("list_objects_v2")
-    for page in paginator.paginate(Bucket=BUCKET, Prefix=f"cdebite/{entity}/"):
+    for page in paginator.paginate(Bucket=SOURCE_BUCKET, Prefix=f"cdebite/{entity}/"):
         for obj in page.get("Contents", []):
             if obj["Key"].endswith(".parquet"):
                 keys.append(obj["Key"])
     return keys
 
+
 def download_with_retry(s3, key, attempts=3):
-    #handles retries
     for attempt in range(1, attempts + 1):
         try:
-            obj = s3.get_object(Bucket=BUCKET, Key=key)
+            obj = s3.get_object(Bucket=SOURCE_BUCKET, Key=key)
             return obj["Body"].read()
         except (ReadTimeoutError, ConnectionClosedError) as e:
             print(f"Attempt {attempt} failed for {key}: {e}")
             if attempt == attempts:
-                raise              # give up after the last attempt
-            time.sleep(2 * attempt)  # wait a little longer each time
+                raise
+            time.sleep(2 * attempt)
+
 
 def extract_file(s3, entity, key, batch_id, loaded_at):
-    # 1. Read the file
+    # 1. Read from CDE's bucket
     body = download_with_retry(s3, key)
     df = pd.read_parquet(io.BytesIO(body))
 
@@ -49,23 +50,20 @@ def extract_file(s3, entity, key, batch_id, loaded_at):
     df["year"] = year
     df["month"] = month
     df["day"] = day
-    df["_source"] = f"s3://{BUCKET}/{key}"
+    df["_source"] = f"s3://{SOURCE_BUCKET}/{key}"
     df["_loaded_at"] = loaded_at
     df["_batch_id"] = batch_id
 
-    # 4. Save in the same folder layout
-    out_dir = Path(f"data/raw/s3/{entity}/year={year}/month={month:02d}/day={day:02d}")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / "data.parquet"
-    df.to_parquet(out_file, index=False)
+    # 4. Write to YOUR raw bucket
+    out_key = f"raw/s3/{entity}/year={year}/month={month:02d}/day={day:02d}/data.parquet"
+    save_to_s3(df, out_key)
 
     print(f"{entity} {year}-{month:02d}-{day:02d}: {len(df)} rows")
 
 
 if __name__ == "__main__":
-    s3 = boto3.client(
+    s3 = cde_session().client(
         "s3",
-        region_name="eu-central-1",
         config=Config(read_timeout=60, connect_timeout=30),
     )
     batch_id = uuid.uuid4().hex[:8]

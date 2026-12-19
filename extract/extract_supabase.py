@@ -1,18 +1,18 @@
 import json
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 
-import boto3
 import pandas as pd
 import psycopg2
+
+from common import RAW_BUCKET, cde_session, save_to_s3
 
 SCHEMA = "cde_capstone_project"
 TABLES = ["couriers", "order_items", "orders", "payments", "restaurants", "users"]
 
 
 def get_connection():
-    client = boto3.client("ssm", region_name="eu-central-1")
+    client = cde_session().client("ssm")
     response = client.get_parameter(
         Name="/production/supabase/database/credentials",
         WithDecryption=True,
@@ -37,12 +37,9 @@ def extract_table(cur, table, batch_id, loaded_at):
     df["_loaded_at"] = loaded_at
     df["_batch_id"] = batch_id
 
-    out_dir = Path(f"data/raw/supabase/{table}")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / f"{table}.parquet"
-    df.to_parquet(out_file, index=False)
-
-    print(f"{table}: {len(df)} rows -> {out_file}")
+    key = f"raw/supabase/{table}/{table}.parquet"
+    save_to_s3(df, key)
+    print(f"{table}: {len(df)} rows -> s3://{RAW_BUCKET}/{key}")
 
 
 if __name__ == "__main__":

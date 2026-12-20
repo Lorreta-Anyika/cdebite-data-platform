@@ -1,0 +1,193 @@
+
+version: 2
+
+sources:
+  - name: google_sheets
+    database: cdebite
+    schema: raw_data
+    description: "Operational and commercial trackers maintained manually in Google Sheets. Every column arrives as text and is cast in staging."
+
+    config:
+      enabled: true
+      meta:
+        owner: "operations_and_marketing"
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after:
+          count: 2
+          period: day
+        error_after:
+          count: 5
+          period: day
+
+    tables:
+      - name: courier_shifts_incentives
+        description: "Courier shifts with start and end times, hourly rate and peak bonus paid per order."
+
+      - name: marketing_campaigns_promos
+        description: "Promo campaigns with code, discount type and value, minimum order, validity dates and target city."
+
+      - name: restaurant_commission_contracts
+        description: "Commission percentage and onboarding fee per restaurant, with effective-from and effective-to dates."
+
+      - name: support_refunds_disputes
+        description: "Support tickets with refund amount, reason and status, linked to orders."
+
+
+models:
+
+  - name: stg_google_sheets__courier_shifts_incentives
+    description: "Cleaned courier shift and incentive records. One row per courier shift."
+
+    columns:
+      - name: shift_id
+        description: "Unique identifier for a courier shift."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: courier_id
+        description: "Identifier of the courier assigned to the shift."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__couriers')
+                field: courier_id
+
+      - name: shift_start_ts
+        description: "Timestamp when the courier shift starts."
+        data_tests:
+          - not_null
+
+      - name: shift_end_ts
+        description: "Timestamp when the courier shift ends."
+
+      - name: base_hourly_rate
+        description: "Base hourly compensation rate for the courier."
+
+      - name: peak_bonus_per_order
+        description: "Additional compensation paid per order during peak periods."
+
+  - name: stg_google_sheets__marketing_campaigns_promos
+    description: "Cleaned marketing campaign and promotional discount records. One row per campaign-promo record."
+
+    columns:
+      - name: campaign_promo_id
+        description: "Unique identifier for a campaign-promo record."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: campaign_name
+        description: "Human-readable name of the marketing campaign."
+
+      - name: promo_code
+        description: "Standardised promotional code."
+        data_tests:
+          - not_null
+
+      - name: discount_type
+        description: "Type of promotional discount, such as percentage or fixed amount."
+        data_tests:
+          - not_null
+
+      - name: discount_value
+        description: "Value of the promotional discount."
+        data_tests:
+          - not_null
+
+      - name: min_order_subtotal
+        description: "Minimum order subtotal required to qualify for the promotion."
+
+      - name: start_date
+        description: "Date the promotional campaign becomes valid."
+        data_tests:
+          - not_null
+
+      - name: end_date
+        description: "Date the promotional campaign expires."
+        data_tests:
+          - not_null
+
+      - name: target_city
+        description: "City targeted by the promotional campaign. The value 'all' represents all operating cities."
+
+  - name: stg_google_sheets__restaurant_commission_contracts
+    description: "Cleaned restaurant commission contract records. One row per contract, preserving historical effective periods."
+
+    columns:
+      - name: contract_id
+        description: "Unique identifier for a restaurant commission contract."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: restaurant_id
+        description: "Identifier of the restaurant covered by the contract."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__restaurants')
+                field: restaurant_id
+
+      - name: restaurant_name
+        description: "Name of the restaurant covered by the contract."
+
+      - name: commission_pct
+        description: "Commission percentage charged to the restaurant."
+        data_tests:
+          - not_null
+
+      - name: onboarding_fee
+        description: "One-time onboarding fee associated with the contract."
+
+      - name: effective_from
+        description: "Date the commission contract becomes effective."
+        data_tests:
+          - not_null
+
+      - name: effective_to
+        description: "Date the commission contract stops being effective."
+        data_tests:
+          - not_null
+
+  - name: stg_google_sheets__support_refunds_disputes
+    description: "Cleaned customer support tickets and refund records linked to orders. One row per support ticket."
+
+    columns:
+      - name: ticket_id
+        description: "Unique identifier for a support ticket."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: "Standardised order identifier associated with the support ticket."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__orders')
+                field: order_id
+
+      - name: reason
+        description: "Standardised reason for the support ticket."
+        data_tests:
+          - not_null
+
+      - name: refund_amount
+        description: "Refund amount associated with the support ticket."
+        data_tests:
+          - not_null
+
+      - name: status
+        description: "Current status of the support ticket."
+        data_tests:
+          - not_null
+
+      - name: created_at
+        description: "Timestamp when the support ticket was created."
+        data_tests:
+          - not_null

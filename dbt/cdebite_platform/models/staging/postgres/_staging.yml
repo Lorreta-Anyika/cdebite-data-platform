@@ -1,0 +1,267 @@
+
+version: 2
+
+models:
+  - name: stg_postgres__couriers
+    description: "Cleaned courier records from CDEBite's PostgreSQL source."
+
+    columns:
+      - name: courier_id
+        description: "Unique identifier for each courier."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: full_name
+        description: "Courier's full name."
+
+      - name: raw_phone_number
+        description: "Original phone number as received from the source."
+
+      - name: phone_number
+        description: "Phone number with surrounding whitespace removed."
+
+      - name: city
+        description: "Courier's city, standardised to lowercase."
+
+      - name: vehicle_type
+        description: "Courier's vehicle type, standardised to lowercase."
+
+      - name: created_at
+        description: "Timestamp when the courier record was created."
+
+
+  - name: stg_postgres__order_items
+    description: "Cleaned order line items containing product details and pricing."
+
+    columns:
+      - name: order_item_id
+        description: "Unique identifier for each order item."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_id
+        description: "Identifier of the order associated with this item."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__orders')
+                field: order_id
+
+      - name: item_name
+        description: "Name of the ordered menu item."
+
+      - name: item_category
+        description: "Item category, standardised to lowercase."
+
+      - name: quantity
+        description: "Number of units ordered."
+
+      - name: unit_price
+        description: "Price per unit of the menu item."
+
+      - name: line_total
+        description: "Total price for the item line."
+
+      - name: created_at
+        description: "Timestamp when the order item was created."
+
+  - name: stg_postgres__orders
+    description: "Cleaned customer order records, including delivery details, financial amounts and order lifecycle timestamps."
+
+    columns:
+      - name: order_id
+        description: "Unique identifier for each customer order."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: "Identifier of the customer who placed the order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__users')
+                field: user_id
+
+      - name: restaurant_id
+        description: "Identifier of the restaurant fulfilling the order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__restaurants')
+                field: restaurant_id
+
+      - name: courier_id
+        description: "Identifier of the courier assigned to the order."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__couriers')
+                field: courier_id
+
+      - name: delivery_latitude
+        description: "Latitude coordinate of the delivery location."
+
+      - name: delivery_longitude
+        description: "Longitude coordinate of the delivery location."
+
+      - name: promo_code
+        description: "Promotion code applied to the order, standardised to uppercase."
+
+      - name: order_status
+        description: "Current order status, standardised to lowercase."
+
+      - name: subtotal_amount
+        description: "Order subtotal before delivery fees and discounts."
+
+      - name: delivery_fee
+        description: "Delivery fee charged for the order."
+
+      - name: discount_amount
+        description: "Discount applied to the order."
+
+      - name: total_amount
+        description: "Final order amount."
+
+      - name: placed_at
+        description: "Timestamp when the customer placed the order."
+
+      - name: preparing_at
+        description: "Timestamp when the restaurant started preparing the order."
+
+      - name: picked_up_at
+        description: "Timestamp when the courier picked up the order."
+
+      - name: delivered_at
+        description: "Timestamp when the order was delivered."
+
+      - name: cancelled_at
+        description: "Timestamp when the order was cancelled, if applicable."
+
+      - name: updated_at
+        description: "Timestamp when the order record was last updated."
+
+
+  - name: stg_postgres__payments
+    description: "Cleaned payment attempts associated with customer orders."
+
+    columns:
+      - name: payment_id
+        description: "Unique identifier for each payment attempt."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_id
+        description: "Identifier of the associated customer order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__orders')
+                field: order_id
+
+      - name: payment_method
+        description: "Payment method, standardised to lowercase."
+
+      - name: payment_status
+        description: "Payment status, standardised to lowercase."
+
+      - name: amount
+        description: "Amount involved in the payment attempt."
+
+      - name: currency
+        description: "Currency code, standardised to uppercase."
+
+      - name: provider_txn_ref
+        description: "Transaction reference supplied by the payment provider."
+
+      - name: attempt_number
+        description: "Sequential payment attempt number for the order."
+
+      - name: created_at
+        description: "Timestamp when the payment attempt was created."
+
+      - name: updated_at
+        description: "Timestamp when the payment record was last updated."
+
+  - name: stg_postgres__restaurants
+    description: "Cleaned restaurant records containing partner, cuisine, location and operational information."
+
+    columns:
+      - name: restaurant_id
+        description: "Unique identifier for each restaurant."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: restaurant_name
+        description: "Name of the restaurant."
+
+      - name: cuisine_type
+        description: "Restaurant cuisine classification, standardised to lowercase."
+
+      - name: city
+        description: "City where the restaurant operates, standardised to lowercase."
+
+      - name: street_address
+        description: "Restaurant's street address."
+
+      - name: latitude
+        description: "Geographical latitude of the restaurant."
+
+      - name: longitude
+        description: "Geographical longitude of the restaurant."
+
+      - name: avg_prep_time_mins
+        description: "Average restaurant order preparation time in minutes."
+
+      - name: is_active
+        description: "Indicates whether the restaurant is currently active."
+
+      - name: created_at
+        description: "Timestamp when the restaurant record was created."
+
+      - name: updated_at
+        description: "Timestamp when the restaurant record was last updated."
+
+
+  
+  - name: stg_postgres__users
+    description: "Cleaned customer account records from CDEBite's PostgreSQL source."
+
+    columns:
+      - name: user_id
+        description: "Unique identifier for each customer."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: full_name
+        description: "Customer's full name."
+
+      - name: email
+        description: "Customer email address, trimmed and standardised to lowercase."
+
+      - name: raw_phone_number
+        description: "Original customer phone number as received from the source."
+
+      - name: phone_number
+        description: "Customer phone number with surrounding whitespace removed."
+
+      - name: city
+        description: "Customer's city, standardised to lowercase."
+
+      - name: signup_at
+        description: "Timestamp when the customer registered."
+
+      - name: account_status
+        description: "Customer account status, standardised to lowercase."
+
+      - name: updated_at
+        description: "Timestamp when the customer record was last updated."

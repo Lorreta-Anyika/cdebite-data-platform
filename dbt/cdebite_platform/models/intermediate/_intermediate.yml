@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: int_payments_final
+    description: "One payment per order: the successful attempt if there is one, otherwise the latest attempt."
+    columns:
+      - name: order_id
+        description: "Order the payment belongs to."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_orders_commission
+    description: "One row per order with the commission rate valid on the order date, and the commission amount on the subtotal."
+    columns:
+      - name: order_id
+        description: "Unique order identifier."
+        data_tests:
+          - unique
+          - not_null
+      - name: commission_pct
+        description: "Commission percentage from the contract valid on the order date."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: int_orders_timings
+    description: "One row per order with step durations in minutes, order hour, and prep delay against the restaurant's average."
+    columns:
+      - name: order_id
+        description: "Unique order identifier."
+        data_tests:
+          - unique
+          - not_null

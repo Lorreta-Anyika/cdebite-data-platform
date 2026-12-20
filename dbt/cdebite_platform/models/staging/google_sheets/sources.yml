@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: google_sheets
+    database: cdebite
+    schema: raw_data
+    description: "Operational and commercial trackers maintained manually in Google Sheets. Every column arrives as text and is cast in staging."
+
+    config:
+      enabled: true
+      meta:
+        owner: "operations_and_marketing"
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after:
+          count: 2
+          period: day
+        error_after:
+          count: 5
+          period: day
+
+    tables:
+      - name: courier_shifts_incentives
+        description: "Courier shifts with start and end times, hourly rate and the peak bonus paid per order."
+        config:
+          enabled: true
+
+      - name: marketing_campaigns_promos
+        description: "Promo campaigns with code, discount type and value, minimum order, validity dates and target city."
+        config:
+          enabled: true
+
+      - name: restaurant_commission_contracts
+        identifier: restuarant_commission_contracts
+        description: "Commission percentage and onboarding fee per restaurant, with effective-from and effective-to dates, because rates change over time."
+        config:
+          enabled: true
+
+      - name: support_refunds_disputes
+        description: "Support tickets with refund amount, reason and status, linked to orders."
+        config:
+          enabled: true

@@ -1,0 +1,57 @@
+version: 2
+
+sources:
+  - name: postgres
+    database: cdebite
+    schema: raw_data
+    description: "Transactional tables from CDEBite's Supabase PostgreSQL database, extracted to the S3 raw layer and loaded into Redshift unchanged."
+
+    config:
+      enabled: true
+      meta:
+        owner: "backend_engineering"
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after:
+          count: 2
+          period: day
+        error_after:
+          count: 5
+          period: day
+
+    tables:
+      - name: users
+        description: "Customer accounts, including contact details, city, signup time and account status."
+        config:
+          enabled: true
+          event_time: updated_at
+
+      - name: restaurants
+        description: "Partner restaurants, including cuisine, location, average preparation time and active flag."
+        config:
+          enabled: true
+          event_time: updated_at
+
+      - name: couriers
+        description: "Delivery couriers, including city and vehicle type."
+        config:
+          enabled: true
+          event_time: created_at
+
+      - name: orders
+        description: "One row per customer order, with promo code, amounts and the status timestamps (placed, preparing, picked up, delivered, cancelled)."
+        config:
+          enabled: true
+          event_time: placed_at
+
+      - name: order_items
+        description: "Line items within each order, including item name, category, quantity and price."
+        config:
+          enabled: true
+          event_time: created_at
+
+      - name: payments
+        description: "Payment attempts per order. An order can have several rows because of retries."
+        config:
+          enabled: true
+          event_time: created_at

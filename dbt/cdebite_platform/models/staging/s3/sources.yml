@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: s3
+    database: cdebite
+    schema: raw_data
+    description: "Partitioned Parquet event and telemetry streams from the CDEBite S3 data lake, with year, month and day taken from the folder path."
+
+    config:
+      enabled: true
+      meta:
+        owner: "platform_data"
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after:
+          count: 2
+          period: day
+        error_after:
+          count: 5
+          period: day
+
+    tables:
+      - name: app_events
+        description: "Mobile and web app events (such as app opened and item added) with session, user, device and a JSON string of event properties."
+        config:
+          enabled: true
+          event_time: event_timestamp
+
+      - name: driver_gps_pings
+        description: "Courier GPS pings with location, speed, battery and courier status. Duplicate pings and late arrivals are expected."
+        config:
+          enabled: true
+          event_time: ping_timestamp

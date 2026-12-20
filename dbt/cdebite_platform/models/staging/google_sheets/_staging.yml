@@ -1,44 +1,9 @@
 
 version: 2
 
-sources:
-  - name: google_sheets
-    database: cdebite
-    schema: raw_data
-    description: "Operational and commercial trackers maintained manually in Google Sheets. Every column arrives as text and is cast in staging."
-
-    config:
-      enabled: true
-      meta:
-        owner: "operations_and_marketing"
-      loaded_at_field: _loaded_at
-      freshness:
-        warn_after:
-          count: 2
-          period: day
-        error_after:
-          count: 5
-          period: day
-
-    tables:
-      - name: courier_shifts_incentives
-        description: "Courier shifts with start and end times, hourly rate and peak bonus paid per order."
-
-      - name: marketing_campaigns_promos
-        description: "Promo campaigns with code, discount type and value, minimum order, validity dates and target city."
-
-      - name: restaurant_commission_contracts
-        description: "Commission percentage and onboarding fee per restaurant, with effective-from and effective-to dates."
-
-      - name: support_refunds_disputes
-        description: "Support tickets with refund amount, reason and status, linked to orders."
-
-
 models:
-
   - name: stg_google_sheets__courier_shifts_incentives
     description: "Cleaned courier shift and incentive records. One row per courier shift."
-
     columns:
       - name: shift_id
         description: "Unique identifier for a courier shift."
@@ -71,7 +36,6 @@ models:
 
   - name: stg_google_sheets__marketing_campaigns_promos
     description: "Cleaned marketing campaign and promotional discount records. One row per campaign-promo record."
-
     columns:
       - name: campaign_promo_id
         description: "Unique identifier for a campaign-promo record."
@@ -115,7 +79,6 @@ models:
 
   - name: stg_google_sheets__restaurant_commission_contracts
     description: "Cleaned restaurant commission contract records. One row per contract, preserving historical effective periods."
-
     columns:
       - name: contract_id
         description: "Unique identifier for a restaurant commission contract."
@@ -155,7 +118,6 @@ models:
 
   - name: stg_google_sheets__support_refunds_disputes
     description: "Cleaned customer support tickets and refund records linked to orders. One row per support ticket."
-
     columns:
       - name: ticket_id
         description: "Unique identifier for a support ticket."

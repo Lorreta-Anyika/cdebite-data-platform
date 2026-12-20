@@ -1,0 +1,42 @@
+
+version: 2
+
+models:
+
+  - name: stg_s3__app_events
+    description: "Cleaned app events. One row per event, with categories standardised and the JSON properties kept as text."
+    columns:
+      - name: event_id
+        description: "Unique identifier for each app event."
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "User who triggered the event. Some events happen before login, so this can be null."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__users')
+                field: user_id
+              config:
+                severity: warn
+      - name: event_name
+        description: "Type of event, lowercased."
+
+  - name: stg_s3__driver_gps_pings
+    description: "Cleaned courier GPS pings, deduplicated to one row per ping (832 exact duplicates removed)."
+    columns:
+      - name: ping_id
+        description: "Unique identifier for each GPS ping."
+        data_tests:
+          - unique
+          - not_null
+      - name: courier_id
+        description: "Courier who sent the ping."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_postgres__couriers')
+                field: courier_id
+              config:
+                severity: warn

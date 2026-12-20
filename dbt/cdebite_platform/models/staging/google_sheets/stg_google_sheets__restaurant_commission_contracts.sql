@@ -14,12 +14,26 @@ formatted AS (
         TRIM(CAST(restaurant_name AS VARCHAR(150))) AS restaurant_name,
 
         -- Financial attributes
-        CAST(commission_pct AS DECIMAL(5,2)) AS commission_pct,
-        CAST(onboarding_fee AS DECIMAL(12,2)) AS onboarding_fee,
+        CAST(
+            NULLIF(TRIM(CAST(commission_pct AS VARCHAR(50))), '')
+            AS DECIMAL(5,2)
+        ) AS commission_pct,
+
+        CAST(
+            NULLIF(TRIM(CAST(onboarding_fee AS VARCHAR(50))), '')
+            AS DECIMAL(12,2)
+        ) AS onboarding_fee,
 
         -- Contract timeline
-        CAST(effective_from AS DATE) AS effective_from,
-        CAST(effective_to AS DATE) AS effective_to,
+        CAST(
+            NULLIF(TRIM(CAST(effective_from AS VARCHAR(50))), '')
+            AS DATE
+        ) AS effective_from,
+
+        CAST(
+            NULLIF(TRIM(CAST(effective_to AS VARCHAR(50))), '')
+            AS DATE
+        ) AS effective_to,
 
         -- Ingestion metadata
         _loaded_at,

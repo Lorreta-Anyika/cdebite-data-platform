@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: dim_users
+    description: "One row per customer."
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+
+  - name: dim_restaurants
+    description: "One row per partner restaurant."
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]
+
+  - name: dim_couriers
+    description: "One row per courier."
+    columns:
+      - name: courier_id
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: "One row per order, with payment, commission, refunds, timings and net contribution margin before courier cost."
+    columns:
+      - name: order_id
+        description: "Unique order identifier."
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: restaurant_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_restaurants')
+                field: restaurant_id

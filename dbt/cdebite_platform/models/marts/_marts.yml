@@ -37,3 +37,32 @@ models:
               arguments:
                 to: ref('dim_restaurants')
                 field: restaurant_id
+  - name: rpt_delivery_delays
+    description: "Average prep, transit and total delivery time by city, cuisine and order hour. Answers: where do delays come from?"
+    columns:
+      - name: city
+        description: "City of the restaurant."
+      - name: cuisine_type
+        description: "Cuisine of the restaurant."
+      - name: order_hour
+        description: "Hour of the day the order was placed (0 to 23), to show peak-hour effects."
+      - name: avg_prep_minutes
+        description: "Average minutes from the restaurant starting preparation to the courier pick-up."
+      - name: avg_transit_minutes
+        description: "Average minutes from pick-up to delivery."
+
+  - name: rpt_promo_performance
+    description: "Orders, discount cost and repeat-user rate per promo code. Answers: which promos drive repeat orders?"
+    columns:
+      - name: promo_code
+        description: "Promo code applied at checkout."
+        data_tests: [unique, not_null]
+      - name: repeat_user_pct
+        description: "Percentage of the promo's users who placed more than one order overall."
+
+  - name: rpt_app_funnel
+    description: "Events, sessions and users per event type, to show where users drop off between opening the app and checkout."
+    columns:
+      - name: event_name
+        description: "Type of app event."
+        data_tests: [unique, not_null]

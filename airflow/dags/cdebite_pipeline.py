@@ -7,8 +7,9 @@ try:  # Airflow 3
     from airflow.providers.standard.operators.bash import BashOperator
     from airflow.sdk import DAG
 except ImportError:  # Airflow 2
-    from airflow import DAG
     from airflow.operators.bash import BashOperator
+
+    from airflow import DAG
 
 PROJECT = "/opt/airflow/project"
 PY = "/home/airflow/pipeline-venv/bin/python"

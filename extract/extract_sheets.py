@@ -1,13 +1,11 @@
 import re
 import uuid
-from datetime import datetime, timezone
-
+from datetime import UTC, datetime
 
 import gspread
 import pandas as pd
+from common import RAW_BUCKET, save_to_s3
 from google.oauth2.service_account import Credentials
-
-from common import RAW_BUCKET, cde_session, save_to_s3
 
 SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets.readonly",
@@ -45,7 +43,7 @@ if __name__ == "__main__":
     client = gspread.authorize(creds)
 
     batch_id = uuid.uuid4().hex[:8]
-    loaded_at = datetime.now(timezone.utc)
+    loaded_at = datetime.now(UTC)
 
     for spreadsheet in client.openall():
         extract_sheet(spreadsheet, batch_id, loaded_at)

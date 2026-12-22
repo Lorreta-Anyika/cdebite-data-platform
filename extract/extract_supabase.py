@@ -1,10 +1,9 @@
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 import psycopg2
-
 from common import RAW_BUCKET, cde_session, save_to_s3
 
 SCHEMA = "cde_capstone_project"
@@ -44,7 +43,7 @@ def extract_table(cur, table, batch_id, loaded_at):
 
 if __name__ == "__main__":
     batch_id = uuid.uuid4().hex[:8]
-    loaded_at = datetime.now(timezone.utc)
+    loaded_at = datetime.now(UTC)
 
     conn = get_connection()
     cur = conn.cursor()

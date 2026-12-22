@@ -1,6 +1,7 @@
-import psycopg2
 import json
+
 import boto3
+import psycopg2
 
 client = boto3.client("ssm", region_name="eu-central-1")
 

@@ -2,12 +2,11 @@ import io
 import re
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 from botocore.config import Config
 from botocore.exceptions import ConnectionClosedError, ReadTimeoutError
-
 from common import cde_session, save_to_s3
 
 SOURCE_BUCKET = "cde-capstone-project"  # CDE's bucket (read only)
@@ -67,7 +66,7 @@ if __name__ == "__main__":
         config=Config(read_timeout=60, connect_timeout=30),
     )
     batch_id = uuid.uuid4().hex[:8]
-    loaded_at = datetime.now(timezone.utc)
+    loaded_at = datetime.now(UTC)
 
     for entity in ENTITIES:
         for key in list_keys(s3, entity):

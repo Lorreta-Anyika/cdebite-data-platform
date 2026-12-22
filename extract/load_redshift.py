@@ -5,7 +5,6 @@ import sys
 import psycopg2
 import pyarrow as pa
 import pyarrow.parquet as pq
-
 from common import RAW_BUCKET, mine_session
 
 SCHEMA = "raw_data"

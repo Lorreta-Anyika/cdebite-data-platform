@@ -1,0 +1,12 @@
+.git
+venv/
+.venv/
+**/.venv/
+data/
+service_account*.json
+*.parquet
+.env
+terraform/.terraform/
+**/target/
+**/logs/
+__pycache__/

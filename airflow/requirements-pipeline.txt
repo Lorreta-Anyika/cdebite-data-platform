@@ -1,0 +1,8 @@
+boto3
+pandas
+pyarrow
+psycopg2-binary
+gspread
+google-auth
+dbt-core
+dbt-redshift

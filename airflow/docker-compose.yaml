@@ -46,10 +46,7 @@
 ---
 x-airflow-common:
   &airflow-common
-  image: cdebite-pipeline:local
-  build:
-    context: ..
-    dockerfile: Dockerfile
+  image: lorreta2025/cdebite-pipeline:latest
   env_file:
     - ${ENV_FILE_PATH:-.env}
   environment:
@@ -57,11 +54,16 @@ x-airflow-common:
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:airflow@postgres/airflow
-    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres/airflow
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql+psycopg://airflow:airflow@postgres/airflow
     AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
     AIRFLOW__CORE__FERNET_KEY: ${FERNET_KEY}
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:8080/execution/'
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-airflow_jwt_secret}
+    AIRFLOW__API_AUTH__JWT_ISSUER: ${AIRFLOW__API_AUTH__JWT_ISSUER:-airflow}
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+    _PIP_ADDITIONAL_REQUIREMENTS: ${_PIP_ADDITIONAL_REQUIREMENTS:-}
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     REDSHIFT_HOST: ${REDSHIFT_HOST}
     REDSHIFT_PASSWORD: ${REDSHIFT_PASSWORD}
@@ -73,7 +75,7 @@ x-airflow-common:
     - ${AIRFLOW_PROJ_DIR:-.}/logs:/opt/airflow/logs
     - ${AIRFLOW_PROJ_DIR:-.}/config:/opt/airflow/config
     - ${AIRFLOW_PROJ_DIR:-.}/plugins:/opt/airflow/plugins
-    - "C:/Users/user/.aws:/home/airflow/.aws:ro"
+    - ${AWS_DIR}:/home/airflow/.aws:ro
     - ../service_account.json:/opt/airflow/project/service_account.json:ro
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
@@ -82,7 +84,6 @@ x-airflow-common:
       condition: service_healthy
     postgres:
       condition: service_healthy
-
 services:
   postgres:
     image: postgres:16

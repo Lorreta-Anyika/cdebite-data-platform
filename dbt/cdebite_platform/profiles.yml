@@ -8,5 +8,14 @@ cdebite_platform:
       password: "{{ env_var('REDSHIFT_PASSWORD') }}"
       port: 5439
       dbname: cdebite
+      schema: dbt_dev
+      threads: 8
+    prod:
+      type: redshift
+      host: "{{ env_var('REDSHIFT_HOST') }}"
+      user: cdeadmin
+      password: "{{ env_var('REDSHIFT_PASSWORD') }}"
+      port: 5439
+      dbname: cdebite
       schema: analytics
       threads: 8

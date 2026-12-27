@@ -67,11 +67,11 @@ with DAG(
     )
     dbt_run = BashOperator(
         task_id="dbt_run",
-        bash_command=f"cd {DBT_DIR} && {DBT} run --profiles-dir .",
+        bash_command=f"cd {DBT_DIR} && {DBT} run --target prod --profiles-dir .",
     )
     dbt_test = BashOperator(
         task_id="dbt_test",
-        bash_command=f"cd {DBT_DIR} && {DBT} test --profiles-dir .",
+        bash_command=f"cd {DBT_DIR} && {DBT} test --target prod --profiles-dir .",
     )
 
     [extract_supabase, extract_s3, extract_sheets] >> load_redshift >> dbt_run >> dbt_test
